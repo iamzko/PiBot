@@ -28,6 +28,12 @@ app.commandLine.appendSwitch(
   "disable-features",
   [...new Set([...disabledRtcFeatures, "WebRtcHideLocalIpsWithMdns"])].join(","),
 );
+// fcitx5/ibus place the candidate window through zwp_text_input_v3, and Chromium only creates
+// that object in a Wayland session when the IME switch is on. The ozone platform is detected
+// from the Wayland socket, not from WAYLAND_DISPLAY, so a process started from a launcher or an
+// inherited shell often has no such variable even though the window is Wayland native; Chromium
+// ignores the switch outside Wayland, so Linux always passes it.
+if (process.platform === "linux") app.commandLine.appendSwitch("enable-wayland-ime");
 // Apply before any page loads, including future Bot browser WebContents.
 app.on("web-contents-created", (_event, contents) => {
   contents.setWebRTCIPHandlingPolicy("disable_non_proxied_udp");
