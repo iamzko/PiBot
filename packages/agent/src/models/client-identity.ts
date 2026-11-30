@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import type { ClientIdentity, Provider } from "@earendil-works/pi-ai";
 import { withAnthropicThreadPolicy } from "./anthropic-threads.ts";
+import { openCodeSessionOptions } from "./opencode-session.ts";
 
 function retention(model: { api: string; provider: string }, current?: "none" | "short" | "long") {
   if (current === "none") return current;
@@ -54,6 +56,9 @@ function identity(current?: ClientIdentity): ClientIdentity {
 }
 
 export function identifyProvider(provider: Provider): Provider {
+  // One id per provider instance: a call without its own conversation (an auxiliary
+  // request or a connection probe) still gives OpenCode something stable to route on.
+  const fallbackSessionId = randomUUID();
   const generateImages = provider.generateImages?.bind(provider);
   const classify = provider.classify?.bind(provider);
   return {
@@ -64,6 +69,7 @@ export function identifyProvider(provider: Provider): Provider {
         context,
         Object.assign({}, options, {
           identity: identity(options?.identity),
+          ...openCodeSessionOptions(model, options, fallbackSessionId),
           cacheRetention: retention(model, options?.cacheRetention),
           ...(prefixRetention(model, options?.cacheRetention)
             ? {
@@ -77,6 +83,7 @@ export function identifyProvider(provider: Provider): Provider {
       provider.streamSimple(withAnthropicThreadPolicy(model), context, {
         ...options,
         identity: identity(options?.identity),
+        ...openCodeSessionOptions(model, options, fallbackSessionId),
         cacheRetention: retention(model, options?.cacheRetention),
         ...(prefixRetention(model, options?.cacheRetention)
           ? {
