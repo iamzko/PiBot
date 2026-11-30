@@ -21,6 +21,12 @@ else
   exit "$?"
 fi
 unset ELECTRON_RUN_AS_NODE
+# fcitx5's candidate window only follows the caret in an X11 client: Chromium's Wayland text-input
+# path never reports the cursor rectangle. Must be set before Chromium starts, and the background
+# owner inherits the environment. Keep in sync with scripts/dev.mjs.
+export ELECTRON_OZONE_PLATFORM_HINT=x11
+export XDG_SESSION_TYPE=x11
+export XMODIFIERS="\${XMODIFIERS:-@im=fcitx}"
 exec "$PIBOT_LAUNCH_DIR/pi-bot-bin" --disable-setuid-sandbox "$@"
 `;
 
