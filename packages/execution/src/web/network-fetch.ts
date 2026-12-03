@@ -44,7 +44,13 @@ export function createNetworkFetch(
     const timeouts = { headersTimeout: responseTimeoutMs, bodyTimeout: responseTimeoutMs };
     const agent = selected
       ? proxyAgent(selected, timeouts)
-      : new Agent({ ...timeouts, connect: { timeout: 20_000 } });
+      : new Agent({
+          ...timeouts,
+          // The SYN-ACK from this anycast host arrives after undici's default 250 ms happy-eyeballs
+          // deadline, so each attempt is socket-closed first and the kernel answers the late SYN-ACK
+          // with RST. Connecting only to the address the resolver returns avoids that race.
+          connect: { timeout: 20_000, autoSelectFamily: false },
+        });
     let complete = () => {};
     const completion = new Promise<void>((resolve) => {
       complete = resolve;
