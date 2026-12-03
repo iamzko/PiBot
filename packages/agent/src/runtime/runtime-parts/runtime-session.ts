@@ -11,6 +11,7 @@ import type { PromptState } from "../../extensions/prompt-context.ts";
 import { fitRequest } from "../../extensions/request-budget.ts";
 import { collapseRecentToolResults } from "../../extensions/tool-result-trim.ts";
 import { showsGroupReference } from "../../extensions/transcript-entries.ts";
+import { openCodeSessionOptions } from "../../models/opencode-session.ts";
 import { NETWORK_RETRY_SETTINGS } from "../../network/network-reconnect.ts";
 import { staticResourceLoader, wrapSession } from "../../session/session.ts";
 import { SessionAdditions } from "../../session/session-additions.ts";
@@ -395,6 +396,7 @@ export function createSessionOperations({
                 : scopedRequest;
               const stream = await streamRequest(model, retryRequest, {
                 ...options,
+                ...openCodeSessionOptions(model, options, session.sessionId),
                 signal: requestSignal,
                 maxTokens: Math.min(
                   responseMaxTokens(providerMaxTokens, options?.maxTokens),

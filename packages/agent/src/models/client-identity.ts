@@ -1,5 +1,7 @@
+import { randomUUID } from "node:crypto";
 import type { ClientIdentity, Provider } from "@earendil-works/pi-ai";
 import { withAnthropicThreadPolicy } from "./anthropic-threads.ts";
+import { openCodeSessionOptions } from "./opencode-session.ts";
 
 function retention(model: { api: string; provider: string }, current?: "none" | "short" | "long") {
   if (current === "none") return current;
@@ -55,6 +57,8 @@ function identity(current?: ClientIdentity): ClientIdentity {
 
 export function identifyProvider(provider: Provider): Provider {
   const generateImages = provider.generateImages?.bind(provider);
+  // One id for this provider wrapper's non-conversation calls; conversation calls pass their own.
+  const fallbackSessionId = randomUUID();
   const classify = provider.classify?.bind(provider);
   return {
     ...provider,
@@ -65,6 +69,7 @@ export function identifyProvider(provider: Provider): Provider {
         Object.assign({}, options, {
           identity: identity(options?.identity),
           cacheRetention: retention(model, options?.cacheRetention),
+          ...openCodeSessionOptions(model, options, fallbackSessionId),
           ...(prefixRetention(model, options?.cacheRetention)
             ? {
                 onPayload: async (payload: unknown, selected: typeof model) =>
@@ -78,6 +83,7 @@ export function identifyProvider(provider: Provider): Provider {
         ...options,
         identity: identity(options?.identity),
         cacheRetention: retention(model, options?.cacheRetention),
+        ...openCodeSessionOptions(model, options, fallbackSessionId),
         ...(prefixRetention(model, options?.cacheRetention)
           ? {
               onPayload: async (payload: unknown, selected: typeof model) =>

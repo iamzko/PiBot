@@ -44,6 +44,8 @@ import { imageProvider } from "../images/image-catalog.ts";
 import { withAddedModels } from "../models/added-models.ts";
 import { listProviderCatalog } from "../models/catalog.ts";
 import { identifyProvider } from "../models/client-identity.ts";
+import { withZenOpenCodeBaseUrl } from "../models/opencode-session.ts";
+import { preferIpv4 } from "../network/ipv4-first.ts";
 import { createCustomModelResolver } from "../models/custom-models.ts";
 import { createModelCatalogCache } from "../models/model-catalog-cache.ts";
 import { modelgoModels } from "../models/modelgo.ts";
@@ -113,6 +115,7 @@ function isNonChatModelEntry(entry: Record<string, unknown>): boolean {
 }
 
 export function createRuntimeContext(deps: AgentRuntimeDeps) {
+  preferIpv4();
   const dataDir = resolve(deps.dataDir);
   const checkpointCache = new CheckpointCache();
   const cacheDiagnosticsMemory = new CacheDiagnosticsMemory();
@@ -259,7 +262,7 @@ export function createRuntimeContext(deps: AgentRuntimeDeps) {
       refreshOnCreate: false,
     });
     const registerNativeProvider = (provider: Provider, config?: CustomProviderConfig) => {
-      const catalogued = withOpenRouterCatalog(provider, snapshot);
+      const catalogued = withOpenRouterCatalog(withZenOpenCodeBaseUrl(provider), snapshot);
       const images = identifyProvider(
         imageProvider(
           openaiGoogle(
