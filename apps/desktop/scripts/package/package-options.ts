@@ -62,7 +62,7 @@ export function packageOptions(args: string[], host = process.platform, hostArch
           : platform === "win"
             ? ["nsis"]
             : // The .deb carries the AppArmor profile Ubuntu 24.04+ needs (electron-builder.yml).
-              ["AppImage", "tar.gz", "deb"],
+              ["deb"],
     })),
   );
 }

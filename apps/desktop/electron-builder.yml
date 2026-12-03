@@ -121,10 +121,9 @@ nsis:
 linux:
   executableName: pi-bot
   target:
-    - AppImage
-    - tar.gz
     # Ubuntu 24.04+ restricts unprivileged user namespaces; the package installs under /opt and
     # loads an AppArmor profile that lets Chromium's sandbox create one (the Chrome/VS Code model).
+    # Only build the deb for our own use; AppImage/tar.gz stay for upstream releases.
     - deb
   icon: build/icons/linux
   category: Utility

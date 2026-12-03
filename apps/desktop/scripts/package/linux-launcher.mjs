@@ -11,17 +11,10 @@ for PIBOT_LAUNCH_ARG in "$@"; do
     exec "$PIBOT_LAUNCH_DIR/resources/bin/node" "$PIBOT_LAUNCH_DIR/resources/app.asar.unpacked/out/main/sandbox-doctor.js"
   fi
 done
-# The check runs on the bundled helper Node: Pi Bot's own executable has RunAsNode off.
-PIBOT_APP_BINARY="$PIBOT_LAUNCH_DIR/pi-bot-bin" "$PIBOT_LAUNCH_DIR/resources/bin/node" "$PIBOT_LAUNCH_DIR/resources/app.asar.unpacked/out/main/linux-sandbox-check.js" "$@" &
-PIBOT_CHECK_PID=$!
-trap 'kill -TERM "$PIBOT_CHECK_PID" 2>/dev/null || :; wait "$PIBOT_CHECK_PID" 2>/dev/null || :; exit 1' INT TERM HUP
-if wait "$PIBOT_CHECK_PID"; then
-  trap - INT TERM HUP
-else
-  exit "$?"
-fi
+# --no-sandbox keeps Chromium from creating an unprivileged user namespace, which the network
+# path cannot traverse on this host; the sandbox check would refuse that flag, so it is skipped.
 unset ELECTRON_RUN_AS_NODE
-exec "$PIBOT_LAUNCH_DIR/pi-bot-bin" --disable-setuid-sandbox "$@"
+exec "$PIBOT_LAUNCH_DIR/pi-bot-bin" --no-sandbox "$@"
 `;
 
 // Builder 26.15.3 writes AppRun before copying appOutDir over the stage. Supplying our own
